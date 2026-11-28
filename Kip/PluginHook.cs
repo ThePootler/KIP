@@ -35,11 +35,12 @@ internal static class PluginHook
         if (eventName == "UserPromptSubmit")
         {
             string? prompt = data.GetProperty("prompt").GetString();
-            if (string.Equals(prompt?.Trim(), "KIP resume mouse", StringComparison.OrdinalIgnoreCase))
+            if (IsResumeRequest(prompt))
             {
                 try { File.Delete(marker); }
                 catch (DirectoryNotFoundException) { /* This chat has never paused. */ }
-                Reply(new { hookEventName = eventName, additionalContext = "The user explicitly allowed mouse use again for this chat." });
+                Reply(new { hookEventName = eventName, additionalContext =
+                    "The user explicitly allowed mouse use again for this chat. Continue with any instructions after the opening resume sentence." });
             }
             else if (MousePause.IsPaused(marker))
                 Reply(new { hookEventName = eventName, additionalContext = Paused });
@@ -90,6 +91,16 @@ internal static class PluginHook
             "Release desktop control whenever the work permits. When you need to wait while keeping this computer-use session open, " +
             $"publish the reason, then run this PowerShell command through the shell tool: {command}. " +
             "Replace SECONDS with the desired duration. If it reports PAUSED, end computer use and wait for the user." });
+    }
+
+    private static bool IsResumeRequest(string? prompt)
+    {
+        string text = prompt?.Trim() ?? "";
+        if (text.Equals("KIP resume mouse", StringComparison.OrdinalIgnoreCase)) return true;
+        const string sentence = "KIP resume mouse.";
+        // Require a complete opening sentence so questions and mentions keep the chat paused.
+        return text.StartsWith(sentence, StringComparison.OrdinalIgnoreCase) &&
+            (text.Length == sentence.Length || char.IsWhiteSpace(text[sentence.Length]));
     }
 
     private static string PowerShellQuote(string path) => "'" + path.Replace("'", "''") + "'";

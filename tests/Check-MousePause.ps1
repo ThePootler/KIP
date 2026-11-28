@@ -86,14 +86,31 @@ try {
     if (Invoke-Tool $click $other) { throw 'Blocked a different chat.' }
     if (Invoke-Tool @{ completion_summary = 'Ended mouse use' }) { throw 'Blocked completion.' }
     if ((Invoke-Tool ($click + @{ completion_summary = 'Mixed' })).permissionDecision -ne 'deny') { throw 'Mixed input passed.' }
-    foreach ($message in @('carry on','do not KIP resume mouse','what does KIP resume mouse mean?')) {
+    foreach ($message in @('carry on','do not KIP resume mouse','what does KIP resume mouse mean?',
+        'KIP resume mouse? Now add the text.', 'KIP resume mouse only if I confirm.',
+        'KIP resume mousepad.', 'KIP resume mouse.exe', '"KIP resume mouse." is the command.',
+        'First add the text. KIP resume mouse.')) {
         $reply = Invoke-Hook 'UserPromptSubmit' $chat @{ prompt = $message }
         if (-not $reply.additionalContext -or -not [IO.File]::Exists($marker)) { throw 'Ordinary prompt lost the pause.' }
     }
-    $null = Invoke-Hook 'UserPromptSubmit' $other @{ prompt = 'KIP resume mouse' }
+    $null = Invoke-Hook 'UserPromptSubmit' $other @{ prompt = 'KIP resume mouse. Now add the text and continue.' }
     if (-not [IO.File]::Exists($marker)) { throw 'Another chat resumed this one.' }
-    $null = Invoke-Hook 'UserPromptSubmit' $chat @{ prompt = ' KIP resume mouse ' }
-    if ([IO.File]::Exists($marker) -or (Invoke-Tool $click)) { throw 'Explicit resume failed.' }
+    $otherMarker = Join-Path $work "ChatGPT-KIP\paused\$other"
+    [IO.File]::WriteAllText($otherMarker, '')
+    foreach ($message in @(' KIP resume mouse ', 'KIP resume mouse.',
+        'KIP resume mouse. Now add the text and continue .....',
+        ('  kip RESUME mouse.' + [Environment]::NewLine + 'Now add the text and continue.  '))) {
+        [IO.File]::WriteAllText($marker, '')
+        $reply = Invoke-Hook 'UserPromptSubmit' $chat @{ prompt = $message }
+        if ([IO.File]::Exists($marker) -or (Invoke-Tool $click)) { throw "Explicit resume failed for $message" }
+        if (-not $reply.additionalContext.Contains('Continue with any instructions after the opening resume sentence.')) {
+            throw 'Resume guidance lost the follow-on instructions.'
+        }
+        if (-not [IO.File]::Exists($otherMarker)) { throw 'Resume cleared another chat pause.' }
+        if ((Invoke-Tool $sky $other 'mcp__node_repl__js').permissionDecision -ne 'deny') {
+            throw 'Resume allowed another chat to use the desktop.'
+        }
+    }
     if ((Read-Result (Start-CheckProcess $exe "$waitArgs 0" $null)) -ne 'Wait elapsed.') { throw 'Wait did not expire.' }
 
     # Stand in for the running tray panel so the test never opens a window.

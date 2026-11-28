@@ -28,7 +28,7 @@ The deep red panels appear on monitors covered by the native computer-use indica
 
 ## Signals
 
-With the native indicator visible and one identified desktop chat, KIP listens for physical Esc and forwards the key to Windows. A detected press pauses that chat across turns and KIP restarts. Send **KIP resume mouse** as a message by itself in that same chat to allow computer use again. The pause covers this chat's unified computer-use calls, including browser calls made through the same tool. A completion summary can still release a session. A hidden indicator, a key sent by automation, or an ambiguous chat identity does not by itself create a pause.
+With the native indicator visible and one identified desktop chat, KIP listens for physical Esc and forwards the key to Windows. A detected press pauses that chat across turns and KIP restarts. Send **KIP resume mouse** in that same chat to allow computer use again. You can use it as the opening sentence and add instructions, for example **KIP resume mouse. Now add the text and continue.** The command ignores capitalisation and surrounding whitespace. The pause covers this chat's unified computer-use calls, including browser calls made through the same tool. A completion summary can still release a session. A hidden indicator, a key sent by automation, or an ambiguous chat identity does not by itself create a pause.
 
 When a desktop session must stay open during a wait, the hook supplies the chat with the command for KIP's interruptible wait. It checks the pause every tenth of a second. A third-party tool, ordinary sleep or mouse action already in flight can finish on its own schedule. The hook checks the pause before subsequent computer-use calls.
 
@@ -44,13 +44,13 @@ Run `dotnet run --project tests/Kip.Checks.csproj -c Release` from the project r
 
 ## Publish a release
 
-Tag the commit you want to release and push that tag to GitHub. For example, these commands publish the next release, 0.4.4, from the current commit.
+Tag the commit you want to release and push that tag to GitHub. For example, these commands publish the next release, 0.4.5, from the current commit.
 
 ```sh
-git tag v0.4.4
-git push origin v0.4.4
+git tag v0.4.5
+git push origin v0.4.5
 ```
 
 GitHub Actions tests KIP, builds the Windows ZIP with the version from the tag, and publishes it on the release. The download link at the top follows the latest release. You can watch the build under [Actions → Release KIP for Windows](https://github.com/ThePootler/KIP/actions/workflows/release.yml).
 
-For a local build, run `./release/Build-Release.ps1` on Windows with the .NET 10 SDK. Use `-Version 0.4.3` to build that version explicitly.
+For a local build, run `./release/Build-Release.ps1` on Windows with the .NET 10 SDK. Use `-Version 0.4.4` to build that version explicitly.
